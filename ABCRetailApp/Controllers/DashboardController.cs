@@ -1,10 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http;
 using ABCRetailApp.Services;
 using ABCRetailApp.Models;
-using System;
-using System.Linq;
 using System.Threading.Tasks;
+using System.Linq;
+using System.Collections.Generic;
 
 namespace ABCRetailApp.Controllers
 {
@@ -16,29 +15,39 @@ namespace ABCRetailApp.Controllers
         {
             _storageService = storageService;
         }
+public async Task<IActionResult> Index()
+{
+    var customers = await _storageService.GetAllCustomersAsync();
+    var products = await _storageService.GetAllProductsAsync();
+    var images = await _storageService.ListProductImagesAsync(); // list of blob names
+    var orders = await _storageService.GetOrdersAsync();
 
-        public async Task<IActionResult> Index()
+    // Assign ImageUrl to each product (assumes all images in same folder)
+    foreach (var product in products)
+    {
+var blobName = images.FirstOrDefault(i => i.StartsWith(product.RowKey));
+        if (!string.IsNullOrEmpty(blobName))
         {
-            var customers = await _storageService.GetAllCustomersAsync();
-            var products = await _storageService.GetAllProductsAsync();
-            var images = await _storageService.ListProductImagesAsync();
-            var orders = await _storageService.GetOrdersAsync();
+            // Replace with your blob URL pattern
+product.ImageUrl = $"https://sibacldvb.blob.core.windows.net/product-images/{blobName}";
+        } 
+    }
 
-            ViewBag.TotalCustomers = customers.Count;
-            ViewBag.TotalProducts = products.Count;
-            ViewBag.TotalOrders = orders.Count;
-            ViewBag.PendingOrders = orders.Count(o => o.Status == "Pending");
-            ViewBag.TotalProductImages = images.Count;
+    var vm = new HomeViewModel
+    {
+        Customers = customers,
+        Products = products,
+        Orders = orders
+    };
 
-            return View();
-        }
+    return View(vm);
+}
 
         [HttpPost]
         public async Task<IActionResult> AddCustomer(string name, string email, string phone)
         {
             var customer = new Customer
             {
-                PartitionKey = "Customer",
                 RowKey = Guid.NewGuid().ToString(),
                 Name = name,
                 Email = email,
@@ -47,6 +56,7 @@ namespace ABCRetailApp.Controllers
 
             await _storageService.AddCustomerAsync(customer);
             await _storageService.LogToFileAsync($"Added Customer: {name}");
+
             return RedirectToAction("Index");
         }
 
@@ -55,7 +65,6 @@ namespace ABCRetailApp.Controllers
         {
             var product = new Product
             {
-                PartitionKey = "Product",
                 RowKey = Guid.NewGuid().ToString(),
                 Name = name,
                 Description = description,
@@ -68,6 +77,7 @@ namespace ABCRetailApp.Controllers
                 await _storageService.UploadProductImageAsync(image, product.RowKey);
 
             await _storageService.LogToFileAsync($"Added Product: {name}");
+
             return RedirectToAction("Index");
         }
 
@@ -76,15 +86,15 @@ namespace ABCRetailApp.Controllers
         {
             var order = new Order
             {
-                OrderId = Guid.NewGuid().ToString(),       // ✅ matches model
-    CustomerId = customerId,                   // ✅ matches model
-    ProductId = productId,                     // ✅ matches model
-    Quantity = quantity,
-                Status = "Pending" // Ensure Status exists in Order model
+                OrderId = Guid.NewGuid().ToString(),
+                CustomerId = customerId,
+                ProductId = productId,
+                Quantity = quantity
             };
 
             await _storageService.CreateOrderAsync(order);
             await _storageService.LogToFileAsync($"Created Order: {order.OrderId}");
+
             return RedirectToAction("Index");
         }
     }

@@ -1,67 +1,131 @@
 ﻿@model ABCRetailApp.Models.HomeViewModel
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "ABC Retail Dashboard";
 }
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
 
-<h1>ABC Retail Dashboard</h1>
+<div class="container mt-5">
 
-<hr />
-<h2>Customers</h2>
-<form asp-action="AddCustomer" method="post">
-    <input type="text" name="name" placeholder="Name" required />
-    <input type="email" name="email" placeholder="Email" required />
-    <button type="submit">Add Customer</button>
-</form>
+    <h1 class="mb-5 text-center">ABC Retail Dashboard</h1>
 
-<ul>
-@foreach (var c in Model.Customers)
-{
-    <li>@c.Name (@c.Email)</li>
-}
-</ul>
+    <ul class="nav nav-pills mb-4 justify-content-center" id="tabs">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#customers">Customers</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#products">Products</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#orders">Orders</button>
+        </li>
+    </ul>
 
-<hr />
-<h2>Products</h2>
-<form asp-action="AddProduct" method="post" enctype="multipart/form-data">
-    <input type="text" name="name" placeholder="Product Name" required />
-    <input type="number" step="0.01" name="price" placeholder="Price" required />
-    <input type="file" name="image" />
-    <button type="submit">Add Product</button>
-</form>
+    <div class="tab-content">
 
-<ul>
-@foreach (var p in Model.Products)
-{
-    <li>@p.Name - $@p.Price</li>
-}
-</ul>
+        <!-- Customers -->
+        <div class="tab-pane fade show active" id="customers">
+            <div class="card p-3 mb-4 shadow-sm">
+                <h4>Add Customer</h4>
+                <form asp-action="AddCustomer" method="post" class="row g-2">
+                    <div class="col-md-4"><input type="text" name="name" class="form-control" placeholder="Name" required /></div>
+                    <div class="col-md-4"><input type="email" name="email" class="form-control" placeholder="Email" required /></div>
+                    <div class="col-md-4"><input type="text" name="phone" class="form-control" placeholder="Phone" /></div>
+                    <div class="col-12 mt-2"><button type="submit" class="btn btn-primary">Add Customer</button></div>
+                </form>
+            </div>
+            <table class="table table-hover shadow-sm">
+                <thead class="table-dark"><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model.Customers)
+                    {
+                        <tr><td>@c.Name</td><td>@c.Email</td><td>@c.Phone</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
-<hr />
-<h2>Create Order</h2>
-<form asp-action="CreateOrder" method="post">
-    <select name="customerId" required>
-        <option value="">Select Customer</option>
-        @foreach (var c in Model.Customers)
-        {
-            <option value="@c.RowKey">@c.Name</option>
-        }
-    </select>
+        <!-- Products -->
+        <div class="tab-pane fade" id="products">
+            <div class="card p-3 mb-4 shadow-sm">
+                <h4>Add Product</h4>
+                <form asp-action="AddProduct" method="post" enctype="multipart/form-data" class="row g-2">
+                    <div class="col-md-3"><input type="text" name="name" class="form-control" placeholder="Name" required /></div>
+                    <div class="col-md-3"><input type="text" name="description" class="form-control" placeholder="Description" /></div>
+                    <div class="col-md-2"><input type="number" step="0.01" name="price" class="form-control" placeholder="Price (R)" required /></div>
+                    <div class="col-md-2"><input type="file" name="image" class="form-control" /></div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-success w-100">Add Product</button></div>
+                </form>
+            </div>
 
-    <select name="productId" required>
-        <option value="">Select Product</option>
-        @foreach (var p in Model.Products)
-        {
-            <option value="@p.RowKey">@p.Name</option>
-        }
-    </select>
+            <div class="row">
+                @foreach (var p in Model.Products)
+                {
+                    <div class="col-md-3 mb-4">
+                        <div class="card shadow-sm h-100">
+                            <a href="@p.ImageUrl" class="glightbox">
+                                <img src="@p.ImageUrl" class="card-img-top" alt="@p.Name" />
+                            </a>
+                            <div class="card-body">
+                                <h5 class="card-title">@p.Name</h5>
+                                <p class="card-text">@p.Description</p>
+                                <p class="card-text fw-bold">R @p.Price.ToString("N2")</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
 
-    <input type="number" name="quantity" min="1" value="1" required />
-    <button type="submit">Create Order</button>
-</form>
+        <!-- Orders -->
+        <div class="tab-pane fade" id="orders">
+            <div class="card p-3 mb-4 shadow-sm">
+                <h4>Create Order</h4>
+                <form asp-action="CreateOrder" method="post" class="row g-2">
+                    <div class="col-md-4">
+                        <select name="customerId" class="form-select" required>
+                            <option value="">Select Customer</option>
+                            @foreach (var c in Model.Customers)
+                            {
+                                <option value="@c.RowKey">@c.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="productId" class="form-select" required>
+                            <option value="">Select Product</option>
+                            @foreach (var p in Model.Products)
+                            {
+                                <option value="@p.RowKey">@p.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2"><input type="number" name="quantity" class="form-control" min="1" value="1" required /></div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-warning w-100">Create Order</button></div>
+                </form>
+            </div>
 
-<ul>
-@foreach (var o in Model.Orders)
-{
-    <li>Order: @o.OrderId | Customer: @o.CustomerId | Product: @o.ProductId | Qty: @o.Quantity</li>
-}
-</ul>
+            <table class="table table-hover shadow-sm">
+                <thead class="table-dark"><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Qty</th></tr></thead>
+                <tbody>
+                    @foreach (var o in Model.Orders)
+                    {
+                        <tr>
+                            <td>@o.OrderId</td>
+                            <td>@o.CustomerId</td>
+                            <td>@o.ProductId</td>
+                            <td>@o.Quantity</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+<script>
+    const lightbox = GLightbox();
+</script>

@@ -13,5 +13,7 @@ namespace ABCRetailApp.Models
 
         public ETag ETag { get; set; }
         public DateTimeOffset? Timestamp { get; set; }
+                public string ImageUrl { get; set; } 
+
     }
 }

@@ -71,30 +71,32 @@ namespace ABCRetailApp.Services
         }
 
         // ---------------- Blob Storage ----------------
-        public async Task UploadProductImageAsync(IFormFile file, string productId)
-        {
-            var blob = _blobClient.GetBlobClient($"{productId}/{file.FileName}");
-            using var stream = file.OpenReadStream();
+   public async Task UploadProductImageAsync(IFormFile file, string productId)
+{
+    // Store all images in 'product-images' folder
+    var blob = _blobClient.GetBlobClient(file.FileName);
+    using var stream = file.OpenReadStream();
 
-            // Overwrite by deleting first (optional)
-            await blob.DeleteIfExistsAsync();
-            
-            await blob.UploadAsync(stream, new Azure.Storage.Blobs.Models.BlobUploadOptions
-            {
-                HttpHeaders = new Azure.Storage.Blobs.Models.BlobHttpHeaders
-                {
-                    ContentType = file.ContentType
-                }
-            });
-        }
+    // Delete if already exists
+    await blob.DeleteIfExistsAsync();
 
-        public async Task<List<string>> ListProductImagesAsync()
+    await blob.UploadAsync(stream, new Azure.Storage.Blobs.Models.BlobUploadOptions
+    {
+        HttpHeaders = new Azure.Storage.Blobs.Models.BlobHttpHeaders
         {
-            var items = new List<string>();
-            await foreach (var blobItem in _blobClient.GetBlobsAsync())
-                items.Add(blobItem.Name);
-            return items;
+            ContentType = file.ContentType
         }
+    });
+}
+
+public async Task<List<string>> ListProductImagesAsync()
+{
+    var items = new List<string>();
+    await foreach (var blobItem in _blobClient.GetBlobsAsync())
+        items.Add(blobItem.Name);
+    return items;
+}
+
 
         // ---------------- Queue Storage ----------------
         public async Task CreateOrderAsync(Order order)

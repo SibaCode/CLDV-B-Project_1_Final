@@ -1,36 +1,189 @@
-﻿@{
-    ViewBag.Title = "Dashboard";
+﻿@model ABCRetailApp.Models.HomeViewModel
+@{
+    ViewData["Title"] = "ABC Retail Dashboard";
 }
 
-<h2>Dashboard</h2>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-<p>Total Customers: @ViewBag.TotalCustomers</p>
-<p>Total Products: @ViewBag.TotalProducts</p>
-<p>Total Orders: @ViewBag.TotalOrders</p>
-<p>Pending Orders: @ViewBag.PendingOrders</p>
-<p>Total Product Images: @ViewBag.TotalProductImages</p>
+<!-- Top Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#">ABC Retail</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-<h3>Add Customer</h3>
-<form method="post" asp-action="AddCustomer">
-    <input name="name" placeholder="Name" />
-    <input name="email" placeholder="Email" />
-    <input name="phone" placeholder="Phone" />
-    <button type="submit">Add</button>
-</form>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarContent">
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item me-3">
+                    <span class="nav-link text-white">Hello, Admin</span>
+                </li>
+                <li class="nav-item">
+                    <img src="/images/user-avatar.png" alt="User" class="rounded-circle" width="40" height="40" />
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
 
-<h3>Add Product</h3>
-<form method="post" asp-action="AddProduct" enctype="multipart/form-data">
-    <input name="name" placeholder="Name" />
-    <input name="description" placeholder="Description" />
-    <input name="price" placeholder="Price" type="number" step="0.01" />
-    <input name="image" type="file" />
-    <button type="submit">Add</button>
-</form>
+<div class="container-fluid py-4" style="background-color:#f9fafb; min-height:100vh;">
+    <h1 class="mb-4 text-center fw-bold text-primary">ABC Retail Dashboard</h1>
 
-<h3>Create Order</h3>
-<form method="post" asp-action="CreateOrder">
-    <input name="customerId" placeholder="Customer ID" />
-    <input name="productId" placeholder="Product ID" />
-    <input name="quantity" type="number" />
-    <button type="submit">Create</button>
-</form>
+    <!-- Tabs -->
+    <ul class="nav nav-tabs justify-content-center" id="dashboardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-semibold" id="customers-tab" data-bs-toggle="tab" data-bs-target="#customers" type="button" role="tab">
+                👥 Customers
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button" role="tab">
+                📦 Products
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">
+                🛒 Orders
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content mt-4" id="dashboardTabsContent">
+        <!-- Customers Tab -->
+        <div class="tab-pane fade show active" id="customers" role="tabpanel">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body">
+                    <h3 class="mb-3 fw-semibold text-secondary">Customers</h3>
+                    <!-- Customer Form -->
+                    <form asp-action="AddCustomer" method="post" class="row g-2 mb-4">
+                        <div class="col-md-3"><input class="form-control" type="text" name="name" placeholder="Name" required /></div>
+                        <div class="col-md-3"><input class="form-control" type="email" name="email" placeholder="Email" required /></div>
+                        <div class="col-md-3"><input class="form-control" type="text" name="phone" placeholder="Phone" /></div>
+                        <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">➕ Add Customer</button></div>
+                    </form>
+
+                    <!-- Customer Table -->
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var c in Model.Customers)
+                                {
+                                    <tr>
+                                        <td>@c.Name</td>
+                                        <td>@c.Email</td>
+                                        <td>@c.Phone</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Tab -->
+        <div class="tab-pane fade" id="products" role="tabpanel">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body">
+                    <h3 class="mb-3 fw-semibold text-secondary">Products</h3>
+                    <!-- Product Form -->
+                    <form asp-action="AddProduct" method="post" enctype="multipart/form-data" class="row g-2 mb-4">
+                        <div class="col-md-3"><input class="form-control" type="text" name="name" placeholder="Product Name" required /></div>
+                        <div class="col-md-3"><input class="form-control" type="number" step="0.01" name="price" placeholder="Price (R)" required /></div>
+                        <div class="col-md-3"><input class="form-control" type="file" name="image" /></div>
+                        <div class="col-md-3"><button class="btn btn-success w-100" type="submit">➕ Add Product</button></div>
+                    </form>
+
+                    <!-- Product Cards -->
+                    <!-- Product Cards -->
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var p in Model.Products)
+    {
+        var imgUrl = string.IsNullOrEmpty(p.ImageUrl) ? "/images/placeholder.png" : p.ImageUrl;
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0 rounded-3">
+                <img src="@imgUrl" class="card-img-top" alt="@p.Name" style="height:200px; object-fit:cover;" />
+                <div class="card-body">
+                    <h5 class="card-title fw-semibold">@p.Name</h5>
+                    <p class="card-text text-muted">
+                        Price: <span class="fw-bold text-success">R150</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div class="tab-pane fade" id="orders" role="tabpanel">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body">
+                    <h3 class="mb-3 fw-semibold text-secondary">Orders</h3>
+                    <!-- Order Form -->
+                    <form asp-action="CreateOrder" method="post" class="row g-2 mb-4">
+                        <div class="col-md-4">
+                            <select class="form-select" name="customerId" required>
+                                <option value="">Select Customer</option>
+                                @foreach (var c in Model.Customers)
+                                {
+                                    <option value="@c.RowKey">@c.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" name="productId" required>
+                                <option value="">Select Product</option>
+                                @foreach (var p in Model.Products)
+                                {
+                                    <option value="@p.RowKey">@p.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2"><input class="form-control" type="number" name="quantity" min="1" value="1" required /></div>
+                        <div class="col-md-2"><button class="btn btn-warning w-100" type="submit">🛒 Create Order</button></div>
+                    </form>
+
+                    <!-- Orders Table -->
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var o in Model.Orders)
+                                {
+                                    <tr>
+                                        <td>@o.OrderId</td>
+                                        <td>@Model.Customers.FirstOrDefault(c => c.RowKey == o.CustomerId)?.Name</td>
+                                        <td>@Model.Products.FirstOrDefault(p => p.RowKey == o.ProductId)?.Name</td>
+                                        <td>@o.Quantity</td>
+                                        <td>@o.OrderDate.ToString("yyyy-MM-dd")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
