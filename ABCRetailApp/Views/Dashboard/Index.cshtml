@@ -1,0 +1,36 @@
+﻿@{
+    ViewBag.Title = "Dashboard";
+}
+
+<h2>Dashboard</h2>
+
+<p>Total Customers: @ViewBag.TotalCustomers</p>
+<p>Total Products: @ViewBag.TotalProducts</p>
+<p>Total Orders: @ViewBag.TotalOrders</p>
+<p>Pending Orders: @ViewBag.PendingOrders</p>
+<p>Total Product Images: @ViewBag.TotalProductImages</p>
+
+<h3>Add Customer</h3>
+<form method="post" asp-action="AddCustomer">
+    <input name="name" placeholder="Name" />
+    <input name="email" placeholder="Email" />
+    <input name="phone" placeholder="Phone" />
+    <button type="submit">Add</button>
+</form>
+
+<h3>Add Product</h3>
+<form method="post" asp-action="AddProduct" enctype="multipart/form-data">
+    <input name="name" placeholder="Name" />
+    <input name="description" placeholder="Description" />
+    <input name="price" placeholder="Price" type="number" step="0.01" />
+    <input name="image" type="file" />
+    <button type="submit">Add</button>
+</form>
+
+<h3>Create Order</h3>
+<form method="post" asp-action="CreateOrder">
+    <input name="customerId" placeholder="Customer ID" />
+    <input name="productId" placeholder="Product ID" />
+    <input name="quantity" type="number" />
+    <button type="submit">Create</button>
+</form>
