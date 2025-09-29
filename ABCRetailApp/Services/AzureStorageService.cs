@@ -35,7 +35,6 @@ namespace ABCRetailApp.Services
     _fileClient.CreateIfNotExists();
         }
 
-        // ---------------- Table Storage ----------------
         public async Task AddCustomerAsync(Customer customer)
         {
             var table = _tableService.GetTableClient("Customers");
@@ -70,14 +69,11 @@ namespace ABCRetailApp.Services
             return list;
         }
 
-        // ---------------- Blob Storage ----------------
    public async Task UploadProductImageAsync(IFormFile file, string productId)
 {
-    // Store all images in 'product-images' folder
     var blob = _blobClient.GetBlobClient(file.FileName);
     using var stream = file.OpenReadStream();
 
-    // Delete if already exists
     await blob.DeleteIfExistsAsync();
 
     await blob.UploadAsync(stream, new Azure.Storage.Blobs.Models.BlobUploadOptions
@@ -98,7 +94,6 @@ public async Task<List<string>> ListProductImagesAsync()
 }
 
 
-        // ---------------- Queue Storage ----------------
         public async Task CreateOrderAsync(Order order)
         {
             string message = Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(order)));
@@ -118,8 +113,6 @@ public async Task<List<string>> ListProductImagesAsync()
 
             return orders;
         }
-
-        // ---------------- File Storage ----------------
         public async Task LogToFileAsync(string logMessage)
         {
             var rootDir = _fileClient.GetRootDirectoryClient();

@@ -102,25 +102,20 @@
                     </form>
 
                     <!-- Product Cards -->
-                    <!-- Product Cards -->
-<div class="row row-cols-1 row-cols-md-3 g-4">
-    @foreach (var p in Model.Products)
-    {
-        var imgUrl = string.IsNullOrEmpty(p.ImageUrl) ? "/images/placeholder.png" : p.ImageUrl;
-        <div class="col">
-            <div class="card h-100 shadow-sm border-0 rounded-3">
-                <img src="@imgUrl" class="card-img-top" alt="@p.Name" style="height:200px; object-fit:cover;" />
-                <div class="card-body">
-                    <h5 class="card-title fw-semibold">@p.Name</h5>
-                    <p class="card-text text-muted">
-                        Price: <span class="fw-bold text-success">R150</span>
-                    </p>
-                </div>
-            </div>
-        </div>
-    }
-</div>
-
+                    <div class="row row-cols-1 row-cols-md-3 g-4">
+                        @foreach (var p in Model.Products)
+                        {
+                            <div class="col">
+                                <div class="card h-100 shadow-sm border-0 rounded-3">
+                                    <img src="@p.ImageUrl ?? "/images/placeholder.png"" class="card-img-top" alt="@p.Name" style="height:200px; object-fit:cover;" />
+                                    <div class="card-body">
+                                        <h5 class="card-title fw-semibold">@p.Name</h5>
+                                        <p class="card-text text-muted">Price: <span class="fw-bold text-success"> @p.Price</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
                 </div>
             </div>
         </div>
