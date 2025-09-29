@@ -18,16 +18,21 @@ namespace ABCRetailApp.Services
 
         public AzureStorageService(string tableConn, string blobConn, string queueConn, string fileConn)
         {
-            _tableService = new TableServiceClient(tableConn);
+            if (string.IsNullOrWhiteSpace(tableConn)) throw new ArgumentNullException(nameof(tableConn));
+    if (string.IsNullOrWhiteSpace(blobConn)) throw new ArgumentNullException(nameof(blobConn));
+    if (string.IsNullOrWhiteSpace(queueConn)) throw new ArgumentNullException(nameof(queueConn));
+    if (string.IsNullOrWhiteSpace(fileConn)) throw new ArgumentNullException(nameof(fileConn));
 
-            _blobClient = new BlobContainerClient(blobConn, "product-images");
-            _blobClient.CreateIfNotExists();
+    _tableService = new TableServiceClient(tableConn);
 
-            _queueClient = new QueueClient(queueConn, "orders");
-            _queueClient.CreateIfNotExists();
+    _blobClient = new BlobContainerClient(blobConn, "product-images");
+    _blobClient.CreateIfNotExists();
 
-            _fileClient = new ShareClient(fileConn, "logs");
-            _fileClient.CreateIfNotExists();
+    _queueClient = new QueueClient(queueConn, "orders");
+    _queueClient.CreateIfNotExists();
+
+    _fileClient = new ShareClient(fileConn, "logs");
+    _fileClient.CreateIfNotExists();
         }
 
         // ---------------- Table Storage ----------------

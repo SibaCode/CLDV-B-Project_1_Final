@@ -41,3 +41,4 @@
 /home/sibahle/Documents/Semester 2/CLDV Sem 2/CLDV-B-Project_1_Final/ABCRetailApp/obj/Debug/net8.0/ABCRetailApp.pdb
 /home/sibahle/Documents/Semester 2/CLDV Sem 2/CLDV-B-Project_1_Final/ABCRetailApp/obj/Debug/net8.0/ABCRetailApp.genruntimeconfig.cache
 /home/sibahle/Documents/Semester 2/CLDV Sem 2/CLDV-B-Project_1_Final/ABCRetailApp/obj/Debug/net8.0/ref/ABCRetailApp.dll
+/home/sibahle/Documents/Semester 2/CLDV Sem 2/CLDV-B-Project_1_Final/ABCRetailApp/obj/Debug/net8.0/ABCRetailApp.sourcelink.json
